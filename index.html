@@ -1,0 +1,1957 @@
+
+
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VSM Studio</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      line-height: 1.5
+    }
+
+    :root {
+      --bg: #f0f4f8;
+      --s1: #ffffff;
+      --s2: #f8fafc;
+      --s3: #eef2f7;
+      --s4: #e2e8f0;
+      --b0: rgba(0, 0, 0, .03);
+      --b1: rgba(0, 0, 0, .08);
+      --b2: rgba(0, 0, 0, .14);
+      --cyan: #2563eb;
+      --green: #16a34a;
+      --amber: #d97706;
+      --red: #dc2626;
+      --purple: #7c3aed;
+      --blue: #2563eb;
+      --orange: #ea580c;
+      --t0: #0f172a;
+      --t1: #1e293b;
+      --t2: #64748b;
+      --t3: #cbd5e1;
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, .1);
+    }
+
+    #app {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      color: var(--t0)
+    }
+
+    /* ── TOPBAR ── */
+    #topbar {
+      height: 52px;
+      flex-shrink: 0;
+      background: var(--s1);
+      border-bottom: 1px solid var(--b1);
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      padding: 0 16px;
+      gap: 6px;
+      z-index: 50;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, .08);
+      overflow: visible;
+    }
+
+    .logo {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+      margin-right: 4px
+    }
+
+    .logo-mark {
+      width: 22px;
+      height: 22px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2px;
+      flex-shrink: 0
+    }
+
+    .logo-mark span {
+      border-radius: 2px;
+      background: var(--accent)
+    }
+
+    .logo-mark span:nth-child(1) {
+      opacity: 1
+    }
+
+    .logo-mark span:nth-child(2) {
+      opacity: .35
+    }
+
+    .logo-mark span:nth-child(3) {
+      opacity: .35
+    }
+
+    .logo-mark span:nth-child(4) {
+      opacity: .7
+    }
+
+    .logo-text {
+      font-size: .95rem;
+      font-weight: 800;
+      letter-spacing: -.5px;
+      color: var(--t0);
+      white-space: nowrap
+    }
+
+    .logo-text em {
+      font-style: normal;
+      color: var(--accent)
+    }
+
+    .sim-pill {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0
+    }
+
+    .sdot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--t2);
+      flex-shrink: 0;
+      transition: all .3s
+    }
+
+    .sim-running .sdot {
+      background: var(--green);
+      box-shadow: 0 0 7px rgba(5, 150, 105, .4);
+      animation: blink 1s infinite
+    }
+
+    .sim-paused .sdot {
+      background: var(--amber)
+    }
+
+    #status-label {
+      font-size: .65rem;
+      font-weight: 700;
+      color: var(--t1);
+      font-family: monospace;
+      letter-spacing: .5px;
+      text-transform: uppercase;
+      white-space: nowrap
+    }
+
+    @keyframes blink {
+
+      0%,
+      100% {
+        opacity: 1
+      }
+
+      50% {
+        opacity: .35
+      }
+    }
+
+    .sep {
+      width: 1px;
+      height: 22px;
+      background: var(--b2);
+      flex-shrink: 0;
+      margin: 0 3px
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 11px;
+      border-radius: 7px;
+      border: 1px solid var(--b1);
+      background: var(--s2);
+      color: var(--t1);
+      font-family: 'Inter', sans-serif;
+      font-size: .72rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all .15s;
+      flex-shrink: 0;
+      line-height: 1;
+    }
+
+    .btn:hover {
+      background: var(--s4);
+      border-color: var(--b2);
+      color: var(--t0);
+      transform: translateY(-1px)
+    }
+
+    .btn:active {
+      transform: none
+    }
+
+    .btn-run {
+      background: rgba(63, 185, 80, .12);
+      border-color: rgba(63, 185, 80, .35);
+      color: #3fb950
+    }
+
+    .btn-run:hover {
+      background: rgba(63, 185, 80, .22);
+      color: #56d364
+    }
+
+    .btn-stop {
+      background: rgba(248, 81, 73, .12);
+      border-color: rgba(248, 81, 73, .35);
+      color: #f85149
+    }
+
+    .btn-stop:hover {
+      background: rgba(248, 81, 73, .22);
+      color: #ff7b72
+    }
+
+    .btn-pause {
+      background: rgba(227, 179, 65, .12);
+      border-color: rgba(227, 179, 65, .35);
+      color: #e3b341
+    }
+
+    .btn-pause:hover {
+      background: rgba(227, 179, 65, .22);
+      color: #f0c842
+    }
+
+    .btn-save {
+      color: var(--green);
+      border-color: rgba(63, 185, 80, .3);
+      background: rgba(63, 185, 80, .08)
+    }
+
+    .btn-save:hover {
+      background: rgba(63, 185, 80, .16)
+    }
+
+    .btn-load {
+      color: var(--amber);
+      border-color: rgba(227, 179, 65, .3);
+      background: rgba(227, 179, 65, .08)
+    }
+
+    .btn-load:hover {
+      background: rgba(227, 179, 65, .16)
+    }
+
+    .btn-report {
+      color: var(--purple);
+      border-color: rgba(163, 113, 247, .3);
+      background: rgba(163, 113, 247, .08)
+    }
+
+    .btn-report:hover {
+      background: rgba(163, 113, 247, .16)
+    }
+
+    .btn-ab {
+      color: var(--accent);
+      border-color: rgba(88, 166, 255, .25);
+      background: rgba(88, 166, 255, .08)
+    }
+
+    .btn-ab:hover {
+      background: rgba(88, 166, 255, .16)
+    }
+
+    .btn-clear {
+      color: var(--t2);
+      background: var(--s2)
+    }
+
+    .btn-clear:hover {
+      color: var(--red);
+      border-color: rgba(248, 81, 73, .3);
+      background: rgba(248, 81, 73, .08)
+    }
+
+    /* Speed */
+    .spd-wrap {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0
+    }
+
+    .spd-lbl {
+      font-size: .6rem;
+      font-weight: 700;
+      color: var(--t2);
+      letter-spacing: 1px;
+      font-family: monospace;
+      text-transform: uppercase
+    }
+
+    .spd-pills {
+      display: flex;
+      flex-direction: row;
+      border: 1px solid var(--b1);
+      border-radius: 6px;
+      overflow: hidden;
+      background: var(--s2)
+    }
+
+    .spd {
+      padding: 4px 8px;
+      background: transparent;
+      border: none;
+      border-right: 1px solid var(--b1);
+      color: var(--t2);
+      font-family: monospace;
+      font-size: .68rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all .12s
+    }
+
+    .spd:last-child {
+      border-right: none
+    }
+
+    .spd:hover {
+      background: var(--s4);
+      color: var(--t0)
+    }
+
+    .spd.on {
+      background: var(--accent);
+      color: #fff
+    }
+
+    /* Live counter */
+    .live {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      background: var(--s2);
+      border: 1px solid var(--b1);
+      border-radius: 7px;
+      overflow: hidden;
+      flex-shrink: 0
+    }
+
+    .lc {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 3px 10px;
+      gap: 1px
+    }
+
+    .lc-v {
+      font-family: monospace;
+      font-size: .85rem;
+      font-weight: 700;
+      color: var(--accent);
+      line-height: 1;
+      min-width: 22px;
+      text-align: center
+    }
+
+    .lc-l {
+      font-size: .5rem;
+      color: var(--t2);
+      letter-spacing: .4px;
+      text-transform: uppercase;
+      font-family: monospace
+    }
+
+    .lc-sep {
+      width: 1px;
+      height: 26px;
+      background: var(--b1)
+    }
+
+    .ev-on {
+      color: var(--amber) !important;
+      border-color: rgba(227, 179, 65, .35) !important;
+      background: rgba(227, 179, 65, .1) !important
+    }
+
+    /* ── MAIN ── */
+    #main {
+      display: flex;
+      flex-direction: row;
+      flex: 1;
+      overflow: hidden;
+      min-height: 0
+    }
+
+    /* ── SIDEBAR ── */
+    #sidebar {
+      width: 228px;
+      min-width: 228px;
+      flex-shrink: 0;
+      background: var(--s1);
+      border-right: 1px solid var(--b1);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      overflow-x: hidden;
+      z-index: 10;
+    }
+
+    .sb-sec {
+      border-bottom: 1px solid var(--b1);
+      flex-shrink: 0
+    }
+
+    .sb-hd {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 14px;
+      cursor: pointer;
+      user-select: none;
+      font-size: .58rem;
+      font-weight: 700;
+      color: var(--t2);
+      letter-spacing: 1px;
+      font-family: monospace;
+      text-transform: uppercase;
+      transition: color .15s, background .15s;
+    }
+
+    .sb-hd:hover {
+      color: var(--t0);
+      background: var(--s3)
+    }
+
+    .sb-bd {
+      padding: 8px 10px 12px
+    }
+
+    .chev {
+      transition: transform .2s;
+      color: var(--t2);
+      flex-shrink: 0
+    }
+
+    .chev.cl {
+      transform: rotate(-90deg)
+    }
+
+    /* Palette items */
+    .pg {
+      font-size: .57rem;
+      font-weight: 700;
+      color: var(--t2);
+      letter-spacing: .8px;
+      text-transform: uppercase;
+      margin: 10px 2px 5px;
+      font-family: monospace
+    }
+
+    .pg:first-child {
+      margin-top: 0
+    }
+
+    .ti {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 8px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      cursor: grab;
+      transition: all .14s;
+      margin-bottom: 3px
+    }
+
+    .ti:active {
+      cursor: grabbing
+    }
+
+    .ti:hover {
+      background: var(--s3);
+      border-color: var(--b1);
+      transform: translateX(3px)
+    }
+
+    .ti-ico {
+      width: 30px;
+      height: 30px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      flex-shrink: 0;
+      background: color-mix(in srgb, var(--c) 12%, transparent);
+      border: 1px solid color-mix(in srgb, var(--c) 25%, transparent);
+      transition: all .14s
+    }
+
+    .ti:hover .ti-ico {
+      background: color-mix(in srgb, var(--c) 22%, transparent);
+      border-color: color-mix(in srgb, var(--c) 45%, transparent)
+    }
+
+    .ti-txt strong {
+      display: block;
+      font-size: .75rem;
+      font-weight: 600;
+      color: var(--t0)
+    }
+
+    .ti-txt small {
+      font-size: .63rem;
+      color: var(--t2)
+    }
+
+    .drag-hint {
+      text-align: center;
+      font-size: .63rem;
+      color: var(--t2);
+      margin-top: 10px;
+      padding: 5px;
+      border: 1px dashed var(--b2);
+      border-radius: 5px;
+      font-style: italic
+    }
+
+    /* Properties */
+    #prop-title {
+      font-size: .68rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: .3px
+    }
+
+    .fg {
+      margin-bottom: 9px
+    }
+
+    .fg label {
+      display: block;
+      font-size: .6rem;
+      font-weight: 700;
+      color: var(--t2);
+      text-transform: uppercase;
+      letter-spacing: .5px;
+      margin-bottom: 4px;
+      font-family: monospace
+    }
+
+    .fg input,
+    .fg select {
+      width: 100%;
+      padding: 6px 8px;
+      background: var(--bg);
+      border: 1px solid var(--b1);
+      color: var(--t0);
+      font-family: 'Inter', sans-serif;
+      font-size: .78rem;
+      border-radius: 6px;
+      outline: none;
+      transition: border-color .15s;
+      -webkit-appearance: none;
+      appearance: none
+    }
+
+    .fg input:focus,
+    .fg select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(0, 112, 243, .12)
+    }
+
+    .iu {
+      position: relative
+    }
+
+    .iu input {
+      padding-right: 28px
+    }
+
+    .iu-u {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: .62rem;
+      color: var(--t2);
+      font-family: monospace;
+      pointer-events: none
+    }
+
+    .rt-hint {
+      font-size: .67rem;
+      color: var(--t2);
+      line-height: 1.4;
+      font-style: italic
+    }
+
+    .badge-live {
+      font-size: .53rem;
+      font-weight: 700;
+      color: var(--green);
+      background: rgba(5, 150, 105, .1);
+      border: 1px solid rgba(5, 150, 105, .3);
+      border-radius: 4px;
+      padding: 1px 5px;
+      font-family: monospace;
+      animation: blink 1.5s infinite
+    }
+
+    .sc-row {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 0;
+      border-bottom: 1px solid var(--b0);
+      font-size: .67rem
+    }
+
+    .sc-row:last-child {
+      border-bottom: none
+    }
+
+    .sc-row span {
+      color: var(--t1)
+    }
+
+    kbd {
+      background: var(--s3);
+      border: 1px solid var(--b2);
+      border-radius: 4px;
+      padding: 1px 6px;
+      font-family: monospace;
+      font-size: .6rem;
+      color: var(--accent)
+    }
+
+    /* ── CANVAS ── */
+    #canvas {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      background-color: #f0f4f8;
+      background-image: radial-gradient(circle, rgba(37, 99, 235, .12) 1px, transparent 1px);
+      background-size: 28px 28px
+    }
+
+    svg#links {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+      overflow: visible
+    }
+
+    .link-path {
+      fill: none;
+      stroke: rgba(100, 116, 139, .35);
+      stroke-width: 2;
+      pointer-events: stroke;
+      cursor: pointer;
+      transition: stroke .2s, stroke-width .2s
+    }
+
+    .link-path:hover {
+      stroke: var(--accent) !important;
+      stroke-width: 3 !important
+    }
+
+    #empty-state {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      pointer-events: none
+    }
+
+    #empty-state .es-ico {
+      opacity: .25
+    }
+
+    #empty-state p {
+      color: var(--t2);
+      font-size: .8rem;
+      font-weight: 500
+    }
+
+    #empty-state small {
+      color: var(--t2);
+      font-size: .67rem;
+      opacity: .6
+    }
+
+    /* ── NODES ── */
+    @keyframes pop {
+      from {
+        opacity: 0;
+        transform: scale(.75)
+      }
+
+      to {
+        opacity: 1;
+        transform: scale(1)
+      }
+    }
+
+    @keyframes beat {
+
+      0%,
+      100% {
+        box-shadow: 0 0 0 0 rgba(63, 185, 80, 0)
+      }
+
+      50% {
+        box-shadow: 0 0 0 6px rgba(63, 185, 80, .12)
+      }
+    }
+
+    @keyframes failfl {
+
+      0%,
+      100% {
+        opacity: 1
+      }
+
+      50% {
+        opacity: .3
+      }
+    }
+
+    .node {
+      position: absolute;
+      min-width: 90px;
+      background: #ffffff;
+      border: 1px solid var(--b1);
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 10px 8px 7px;
+      cursor: pointer;
+      z-index: 2;
+      user-select: none;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, .08), 0 1px 2px rgba(0, 0, 0, .06);
+      animation: pop .22s cubic-bezier(.34, 1.56, .64, 1);
+      transition: border-color .2s, box-shadow .2s;
+    }
+
+    .node::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 12px;
+      right: 12px;
+      height: 2px;
+      border-radius: 0 0 2px 2px;
+      background: var(--na, var(--b2));
+      opacity: .8
+    }
+
+    .node:hover:not(.selected) {
+      border-color: rgba(0, 0, 0, .2);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, .12)
+    }
+
+    .node.selected {
+      border-color: var(--accent) !important;
+      box-shadow: 0 0 0 2px rgba(0, 112, 243, .2), 0 4px 20px rgba(0, 0, 0, .1) !important
+    }
+
+    .node.processing {
+      border-color: rgba(5, 150, 105, .55) !important;
+      animation: beat 1.2s ease infinite
+    }
+
+    .node.node-failed {
+      border-color: rgba(248, 81, 73, .7) !important;
+      box-shadow: 0 0 0 2px rgba(248, 81, 73, .2) !important
+    }
+
+    .node.node-failed .icon-disp {
+      animation: failfl .7s ease infinite
+    }
+
+    .node[data-type="supplier"] {
+      --na: var(--green)
+    }
+
+    .node[data-type="machine"] {
+      --na: var(--blue)
+    }
+
+    .node[data-type="worker"] {
+      --na: var(--amber)
+    }
+
+    .node[data-type="buffer"] {
+      --na: var(--purple)
+    }
+
+    .node[data-type="forklift"] {
+      --na: var(--orange)
+    }
+
+    .node[data-type="truck"] {
+      --na: var(--red)
+    }
+
+    .icon-disp {
+      width: 100%;
+      flex: 1;
+      min-height: 46px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 5px
+    }
+
+    .icon-disp svg,
+    .modern-svg {
+      width: auto;
+      height: 100%;
+      max-width: 100%;
+      max-height: 80px;
+      filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .4))
+    }
+
+    .icon-disp img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 6px;
+      max-height: 120px;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .15))
+    }
+
+    .node .name {
+      font-size: .68rem;
+      font-weight: 700;
+      color: var(--t0);
+      text-align: center;
+      max-width: 110px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      pointer-events: none;
+      margin-bottom: 3px
+    }
+
+    .node .stats {
+      font-family: monospace;
+      font-size: .58rem;
+      color: var(--t2);
+      pointer-events: none;
+      text-align: center;
+      background: #eef2f7;
+      padding: 2px 7px;
+      border-radius: 20px;
+      border: 1px solid var(--b1);
+      max-width: 130px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: color .2s
+    }
+
+    .node.processing .stats {
+      color: var(--green)
+    }
+
+    /* Buffer */
+    .node[data-type="buffer"] {
+      min-width: 108px;
+      padding: 8px 7px 7px
+    }
+
+    .buffer-storage {
+      display: grid;
+      grid-template-columns: repeat(6, 12px);
+      grid-auto-rows: 12px;
+      grid-auto-flow: row;
+      gap: 2px;
+      padding: 5px;
+      background: #eef2f7;
+      border: 1px solid var(--b1);
+      border-radius: 6px;
+      width: 102px;
+      margin-bottom: 4px;
+      position: relative;
+      overflow: visible
+    }
+
+    .buffer-storage .item {
+      position: relative !important;
+      left: unset !important;
+      top: unset !important;
+      transform: none !important;
+      width: 12px !important;
+      height: 12px !important;
+      border-radius: 2px !important;
+      margin: 0 !important;
+      background: var(--blue) !important;
+      box-shadow: 0 1px 3px rgba(37, 99, 235, .2) !important
+    }
+
+    .node-truck .buffer-storage {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2px;
+      background: transparent;
+      border: none;
+      padding: 2px;
+      width: auto;
+      max-width: 110px
+    }
+
+    .node-truck .buffer-storage .item {
+      width: 10px !important;
+      height: 10px !important;
+      background: var(--red) !important
+    }
+
+    /* Connectors */
+    .connector {
+      width: 9px;
+      height: 9px;
+      background: #e2e8f0;
+      border: 1.5px solid var(--b2);
+      border-radius: 50%;
+      position: absolute;
+      cursor: crosshair;
+      z-index: 5;
+      transition: transform .12s, background .12s, border-color .12s, box-shadow .12s
+    }
+
+    .connector:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      box-shadow: 0 0 10px rgba(88, 166, 255, .5);
+      transform: scale(2) !important
+    }
+
+    .connector.top {
+      top: -4.5px;
+      left: 50%;
+      transform: translateX(-50%)
+    }
+
+    .connector.bottom {
+      bottom: -4.5px;
+      left: 50%;
+      transform: translateX(-50%)
+    }
+
+    .connector.left {
+      left: -4.5px;
+      top: 50%;
+      transform: translateY(-50%)
+    }
+
+    .connector.right {
+      right: -4.5px;
+      top: 50%;
+      transform: translateY(-50%)
+    }
+
+    /* Moving items */
+    .item {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      background: var(--accent);
+      border-radius: 50%;
+      box-shadow: 0 0 8px rgba(88, 166, 255, .6);
+      z-index: 6;
+      transform: translate(-50%, -50%);
+      pointer-events: none
+    }
+
+    .item.on-rail {
+      width: 18px;
+      height: 12px;
+      background: #475569;
+      border-radius: 3px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, .3)
+    }
+
+    .item.on-rail::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      bottom: 2px;
+      left: 2px;
+      right: 2px;
+      background: #94a3b8;
+      border-radius: 1px
+    }
+
+    /* ── STATUS BAR ── */
+    #statusbar {
+      height: 24px;
+      min-height: 24px;
+      flex-shrink: 0;
+      background: var(--s1);
+      border-top: 1px solid var(--b1);
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      padding: 0 14px;
+      gap: 8px;
+      font-family: monospace;
+      font-size: .6rem;
+      color: var(--t2)
+    }
+
+    .sb-dot {
+      color: var(--t3)
+    }
+
+    #sb-hint {
+      flex: 1
+    }
+
+    #sb-time {
+      color: var(--t1);
+      font-weight: 600
+    }
+
+    @keyframes moveDash {
+      to {
+        stroke-dashoffset: -24
+      }
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(8px)
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0)
+      }
+    }
+
+    /* ── MODALS ── */
+    .modal-bg {
+      position: absolute;
+      inset: 0;
+      background: rgba(17, 24, 39, .45);
+      backdrop-filter: blur(6px);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center
+    }
+
+    .modal-box {
+      background: #ffffff;
+      border: 1px solid var(--b2);
+      border-radius: 14px;
+      padding: 22px;
+      min-width: 400px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, .15);
+      animation: fadeUp .2s ease
+    }
+
+    .modal-hd {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px
+    }
+
+    .modal-hd h3 {
+      font-size: .98rem;
+      font-weight: 700;
+      color: var(--t0)
+    }
+
+    .modal-close {
+      background: transparent;
+      border: none;
+      color: var(--t2);
+      font-size: 1rem;
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 4px
+    }
+
+    .modal-close:hover {
+      color: var(--red);
+      background: rgba(248, 81, 73, .1)
+    }
+
+    .modal-sub {
+      font-size: .7rem;
+      color: var(--t2);
+      margin-bottom: 14px
+    }
+
+    .save-list {
+      max-height: 320px;
+      overflow-y: auto;
+      border: 1px solid var(--b1);
+      border-radius: 7px;
+      background: #f8fafc
+    }
+
+    .save-item {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--b0);
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: background .15s
+    }
+
+    .save-item:hover {
+      background: rgba(88, 166, 255, .06)
+    }
+
+    .save-item:last-child {
+      border-bottom: none
+    }
+
+    .save-name {
+      font-weight: 600;
+      font-size: .8rem;
+      color: var(--t0)
+    }
+
+    .save-date {
+      font-family: monospace;
+      font-size: .6rem;
+      color: var(--t2);
+      margin-top: 2px
+    }
+
+    /* ── DASHBOARD ── */
+    .dash-box {
+      background: #ffffff;
+      width: 92%;
+      max-width: 1060px;
+      max-height: 90vh;
+      overflow-y: auto;
+      border-radius: 16px;
+      border: 1px solid var(--b2);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, .15);
+      padding: 24px;
+      animation: fadeUp .22s ease
+    }
+
+    .dash-hd {
+      display: flex;
+      flex-direction: row;
+      align-items: flex-start;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--b1);
+      padding-bottom: 16px;
+      margin-bottom: 20px
+    }
+
+    .dash-hd h2 {
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--t0)
+    }
+
+    .dash-sub {
+      font-size: .68rem;
+      color: var(--t2);
+      margin-top: 3px
+    }
+
+    #btn-close-dashboard {
+      background: transparent !important;
+      border: none !important;
+      color: var(--t2) !important;
+      font-size: 1rem;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 6px;
+      box-shadow: none !important
+    }
+
+    #btn-close-dashboard:hover {
+      color: var(--red) !important;
+      background: rgba(248, 81, 73, .1) !important
+    }
+
+    .dash-metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 16px
+    }
+
+    .mc {
+      background: var(--s2);
+      border: 1px solid var(--b1);
+      border-radius: 10px;
+      padding: 14px 16px
+    }
+
+    .mc-ico {
+      font-size: 1.1rem;
+      margin-bottom: 4px
+    }
+
+    .mc h4 {
+      font-size: .6rem;
+      font-weight: 700;
+      color: var(--t2);
+      text-transform: uppercase;
+      letter-spacing: .5px;
+      margin-bottom: 6px;
+      font-family: monospace
+    }
+
+    .mv {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: var(--t0);
+      line-height: 1
+    }
+
+    .mv small {
+      font-size: .72rem;
+      color: var(--t2);
+      font-weight: 400
+    }
+
+    .mc-g {
+      border-color: rgba(63, 185, 80, .25);
+      background: rgba(63, 185, 80, .06)
+    }
+
+    .mc-g .mv {
+      color: var(--green)
+    }
+
+    .mc-r {
+      border-color: rgba(248, 81, 73, .25);
+      background: rgba(248, 81, 73, .06)
+    }
+
+    .mc-r .mv {
+      color: var(--red)
+    }
+
+    .vsm-wrap {
+      background: var(--s2);
+      border: 1px solid var(--b1);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 16px
+    }
+
+    .vsm-lbls {
+      display: flex;
+      flex-direction: row;
+      justify-content: space-between;
+      font-size: .68rem;
+      font-weight: 700;
+      margin-bottom: 8px
+    }
+
+    .vsm-bar {
+      height: 12px;
+      border-radius: 6px;
+      display: flex;
+      overflow: hidden
+    }
+
+    .vsm-vat {
+      background: linear-gradient(90deg, #059669, #10b981);
+      transition: width .5s
+    }
+
+    .vsm-nvat {
+      background: linear-gradient(90deg, #dc2626, #ef4444);
+      transition: width .5s
+    }
+
+    .dash-charts {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      height: 200px;
+      margin-bottom: 16px
+    }
+
+    .cc {
+      background: var(--s2);
+      border: 1px solid var(--b1);
+      border-radius: 10px;
+      padding: 12px 14px;
+      position: relative
+    }
+
+    .cc-t {
+      font-size: .6rem;
+      font-weight: 700;
+      color: var(--t2);
+      text-transform: uppercase;
+      letter-spacing: .5px;
+      margin-bottom: 8px;
+      font-family: monospace
+    }
+
+    .dash-foot {
+      display: flex;
+      flex-direction: row;
+      justify-content: flex-end;
+      gap: 10px;
+      padding-top: 16px;
+      border-top: 1px solid var(--b1)
+    }
+
+    /* ── RESIZE HANDLE ── */
+    .resize-handle {
+      position: absolute;
+      bottom: 2px;
+      right: 2px;
+      width: 12px;
+      height: 12px;
+      cursor: se-resize;
+      z-index: 10;
+      opacity: 0;
+      transition: opacity .15s;
+    }
+
+    .resize-handle::before {
+      content: '';
+      display: block;
+      width: 8px;
+      height: 8px;
+      border-right: 2px solid #3d444d;
+      border-bottom: 2px solid #3d444d;
+      border-radius: 0 0 2px 0;
+      position: absolute;
+      bottom: 1px;
+      right: 1px;
+    }
+
+    .node:hover .resize-handle,
+    .node.selected .resize-handle {
+      opacity: 1
+    }
+
+    /* ── LINK TYPE SELECTOR ── */
+    .ltype-wrap {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0
+    }
+
+    .ltype-lbl {
+      font-size: .6rem;
+      font-weight: 700;
+      color: var(--t2);
+      letter-spacing: 1px;
+      font-family: monospace;
+      text-transform: uppercase
+    }
+
+    .ltype-pills {
+      display: flex;
+      flex-direction: row;
+      border: 1px solid var(--b1);
+      border-radius: 6px;
+      overflow: hidden;
+      background: var(--s2)
+    }
+
+    .ltype {
+      padding: 4px 9px;
+      background: transparent;
+      border: none;
+      border-right: 1px solid var(--b1);
+      color: var(--t2);
+      font-family: 'Inter', sans-serif;
+      font-size: .68rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all .12s;
+      display: flex;
+      align-items: center;
+      gap: 4px
+    }
+
+    .ltype:last-child {
+      border-right: none
+    }
+
+    .ltype:hover {
+      background: var(--s4);
+      color: var(--t0)
+    }
+
+    .ltype.on {
+      background: var(--accent);
+      color: #fff
+    }
+
+    .ltype.on-rail {
+      background: #475569;
+      color: #fff
+    }
+
+    .ltype.on-push {
+      background: #ea580c;
+      color: #fff
+    }
+
+    /* Source badge */
+    .source-badge {
+      position: absolute;
+      top: -9px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #2563eb;
+      color: #ffffff;
+      font-size: .48rem;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 10px;
+      letter-spacing: .5px;
+      font-family: monospace;
+      white-space: nowrap;
+      pointer-events: none;
+      text-transform: uppercase;
+      box-shadow: 0 1px 4px rgba(88, 166, 255, .4);
+    }
+
+    ::-webkit-scrollbar {
+      width: 4px;
+      height: 4px
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--b2);
+      border-radius: 2px
+    }
+
+    #toast-container {
+      position: fixed;
+      bottom: 36px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      pointer-events: none;
+      align-items: center
+    }
+
+    .toast {
+      background: #1e293b;
+      border: 1px solid var(--b2);
+      color: #f8fafc;
+      padding: 8px 16px;
+      border-radius: 9px;
+      font-size: .75rem;
+      font-weight: 600;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, .2);
+      white-space: nowrap;
+      animation: fadeUp .25s ease
+    }
+  </style>
+</head>
+
+<body>
+  <div id="app">
+
+    <div id="topbar">
+      <div class="logo">
+        <div class="logo-mark"><span></span><span></span><span></span><span></span></div>
+        <span class="logo-text">ESM<em>Studio</em></span>
+      </div>
+      <div class="sep"></div>
+      <div class="sim-pill" id="sim-status">
+        <div class="sdot"></div><span id="status-label">HAZIR</span>
+      </div>
+      <div class="sep"></div>
+      <button id="btn-run" class="btn btn-run">
+        <svg width="9" height="9" viewBox="0 0 9 9">
+          <polygon points="1,1 8,4.5 1,8" fill="currentColor" />
+        </svg>Çalıştır
+      </button>
+      <button id="btn-pause" class="btn btn-pause" style="display:none">
+        <svg width="9" height="9" viewBox="0 0 9 9">
+          <rect x="1.5" y="1" width="2" height="7" rx=".8" fill="currentColor" />
+          <rect x="5.5" y="1" width="2" height="7" rx=".8" fill="currentColor" />
+        </svg>Duraklat
+      </button>
+      <button id="btn-stop" class="btn btn-stop" style="display:none">
+        <svg width="9" height="9" viewBox="0 0 9 9">
+          <rect x="1" y="1" width="7" height="7" rx="1" fill="currentColor" />
+        </svg>Durdur
+      </button>
+      <button id="btn-step" class="btn" style="display:none">
+        <svg width="9" height="9" viewBox="0 0 9 9">
+          <polygon points="1,1 5.5,4.5 1,8" fill="currentColor" />
+          <rect x="6.5" y="1" width="2" height="7" rx=".7" fill="currentColor" />
+        </svg>Adım
+      </button>
+      <div class="sep"></div>
+      <div class="spd-wrap">
+        <span class="spd-lbl">hız</span>
+        <div class="spd-pills">
+          <button class="spd" data-v="0.5">½×</button>
+          <button class="spd on" data-v="1">1×</button>
+          <button class="spd" data-v="2">2×</button>
+          <button class="spd" data-v="5">5×</button>
+        </div>
+      </div>
+      <div class="sep"></div>
+      <button id="btn-events" class="btn ev-on">
+        <svg width="9" height="9" viewBox="0 0 9 9">
+          <path d="M4.5 1L5.5 3.5H8L6 5 6.7 7.5 4.5 6.2 2.3 7.5 3 5 1 3.5H3.5Z" fill="currentColor" />
+        </svg>Olaylar
+      </button>
+      <div class="sep"></div>
+      <div class="live">
+        <div class="lc"><span class="lc-v" id="lc-tick">0</span><span class="lc-l">tick</span></div>
+        <div class="lc-sep"></div>
+        <div class="lc"><span class="lc-v" id="lc-items">0</span><span class="lc-l">ürün</span></div>
+        <div class="lc-sep"></div>
+        <div class="lc"><span class="lc-v" id="lc-wip">0</span><span class="lc-l">wip</span></div>
+      </div>
+      <div class="sep"></div>
+      <button id="btn-save" class="btn btn-save">
+        <svg width="9" height="9" viewBox="0 0 9 9">
+          <path d="M1 1h5.5L8 2.5V8H1V1zm1.5 0v2.5h3V1M1.5 5.5h6V8h-6z" fill="none" stroke="currentColor"
+            stroke-width="1" stroke-linejoin="round" />
+        </svg>Kaydet
+      </button>
+      <button id="btn-load" class="btn btn-load">
+        <svg width="9" height="9" viewBox="0 0 9 9">
+          <path d="M1 2.5h3L5 4H8V8H1V2.5z" fill="none" stroke="currentColor" stroke-width="1"
+            stroke-linejoin="round" />
+        </svg>Yükle
+      </button>
+      <button id="btn-report" class="btn btn-report">
+        <svg width="9" height="9" viewBox="0 0 9 9">
+          <rect x="1" y="4.5" width="1.5" height="3.5" rx=".3" fill="currentColor" />
+          <rect x="3.75" y="2.5" width="1.5" height="5.5" rx=".3" fill="currentColor" />
+          <rect x="6.5" y="1" width="1.5" height="7" rx=".3" fill="currentColor" />
+        </svg>Analiz
+      </button>
+      <button id="btn-scenario" class="btn btn-ab">
+        <svg width="9" height="9" viewBox="0 0 9 9">
+          <path d="M1.5 4.5h6M5.5 2l3 2.5-3 2.5" fill="none" stroke="currentColor" stroke-width="1.2"
+            stroke-linecap="round" stroke-linejoin="round" />
+        </svg>A/B
+      </button>
+      <div class="sep"></div>
+      <div class="ltype-wrap">
+        <span class="ltype-lbl">bağlantı</span>
+        <div class="ltype-pills">
+          <button class="ltype on" id="ltype-flow" data-lt="flow" title="Akış bağlantısı">
+            <svg width="11" height="11" viewBox="0 0 11 11">
+              <path d="M1 5.5h9M7 2l3 3.5-3 3.5" fill="none" stroke="currentColor" stroke-width="1.4"
+                stroke-linecap="round" stroke-linejoin="round" />
+            </svg>Akış
+          </button>
+          <button class="ltype" id="ltype-rail" data-lt="rail" title="Ray / Konveyör sistemi">
+            <svg width="11" height="11" viewBox="0 0 11 11">
+              <line x1="1" y1="3" x2="10" y2="3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+              <line x1="1" y1="8" x2="10" y2="8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+              <line x1="3" y1="1.5" x2="3" y2="9.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" />
+              <line x1="6" y1="1.5" x2="6" y2="9.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" />
+              <line x1="9" y1="1.5" x2="9" y2="9.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" />
+            </svg>Ray
+          </button>
+          <button class="ltype" id="ltype-push" data-lt="push" title="Zorla itme bağlantısı">
+            <svg width="11" height="11" viewBox="0 0 11 11">
+              <path d="M1 5.5h7M6 2.5l3.5 3-3.5 3" fill="none" stroke="currentColor" stroke-width="1.4"
+                stroke-linecap="round" stroke-linejoin="round" />
+              <circle cx="2" cy="5.5" r="1.2" fill="currentColor" />
+            </svg>Push
+          </button>
+        </div>
+      </div>
+      <div class="sep"></div>
+      <button id="btn-clear" class="btn btn-clear">
+        <svg width="9" height="9" viewBox="0 0 9 9">
+          <path d="M1.5 2.5h6M3.5 2.5V1.5h2v1M2.5 2.5l.5 6h3l.5-6" fill="none" stroke="currentColor" stroke-width="1"
+            stroke-linecap="round" stroke-linejoin="round" />
+        </svg>Temizle
+      </button>
+    </div>
+
+    <div id="main">
+      <div id="sidebar">
+        <div class="sb-sec">
+          <div class="sb-hd" data-t="palette">
+            <span>ELEMANLAR</span>
+            <svg class="chev" width="10" height="10" viewBox="0 0 10 10">
+              <path d="M2 3.5L5 6.5L8 3.5" fill="none" stroke="currentColor" stroke-width="1.6"
+                stroke-linecap="round" />
+            </svg>
+          </div>
+          <div class="sb-bd" id="palette">
+            <div class="pg">Kaynak</div>
+            <div class="ti" draggable="true" data-type="supplier">
+              <div class="ti-ico" style="--c:#10b981">🏭</div>
+              <div class="ti-txt"><strong>Tedarikçi</strong><small>Kaynak · Başlangıç</small></div>
+            </div>
+            <div class="ti" draggable="true" data-type="start">
+              <div class="ti-ico" style="--c:#0ea5e9; border-radius: 50%;">🔵</div>
+              <div class="ti-txt"><strong>Başlangıç</strong><small>Üretim Başlangıcı</small></div>
+            </div>
+            <div class="pg">Katma Değer (VAT)</div>
+            <div class="ti" draggable="true" data-type="machine">
+              <div class="ti-ico" style="--c:#3b82f6">⚙️</div>
+              <div class="ti-txt"><strong>Makine</strong><small>Proses · İşlem</small></div>
+            </div>
+            <div class="ti" draggable="true" data-type="worker">
+              <div class="ti-ico" style="--c:#f59e0b">🧑‍🔧</div>
+              <div class="ti-txt"><strong>Operatör</strong><small>Montaj · Kontrol</small></div>
+            </div>
+            <div class="pg">İsraf (NVAT)</div>
+            <div class="ti" draggable="true" data-type="buffer">
+              <div class="ti-ico" style="--c:#a78bfa">📦</div>
+              <div class="ti-txt"><strong>Depo / Raf</strong><small>Ara Stok · Bekleme</small></div>
+            </div>
+            <div class="ti" draggable="true" data-type="forklift">
+              <div class="ti-ico" style="--c:#f97316">🚜</div>
+              <div class="ti-txt"><strong>Taşıma</strong><small>Forklift · Lojistik</small></div>
+            </div>
+            <div class="pg">Bitiş</div>
+            <div class="ti" draggable="true" data-type="truck">
+              <div class="ti-ico" style="--c:#ef4444">🚚</div>
+              <div class="ti-txt"><strong>Sevkiyat</strong><small>Müşteri · Hedef</small></div>
+            </div>
+            <div class="drag-hint">↑ Sürükle · kanvasa bırak</div>
+          </div>
+        </div>
+
+        <div class="sb-sec" id="props-section" style="display:none">
+          <div class="sb-hd" data-t="props">
+            <span id="prop-section-lbl">ÖZELLİKLER</span>
+            <svg class="chev" width="10" height="10" viewBox="0 0 10 10">
+              <path d="M2 3.5L5 6.5L8 3.5" fill="none" stroke="currentColor" stroke-width="1.6"
+                stroke-linecap="round" />
+            </svg>
+          </div>
+          <div class="sb-bd" id="props">
+            <div id="properties-panel">
+              <h4 id="prop-title">—</h4>
+              <div class="fg"><label>Ad</label><input type="text" id="prop-name" placeholder="Eleman adı…"></div>
+              <div class="fg" id="prop-variant-group" style="display:none">
+                <label>Makine Tipi</label>
+                <select id="prop-variant">
+                  <option value="standard">Standart Proses</option>
+                  <optgroup label="── CNC / Metal İşleme">
+                    <option value="cnc">CNC Tezgahı</option>
+                    <option value="press">Pres / Stamping Makinesi</option>
+                    <option value="welding">Kaynak Makinesi (MIG/TIG)</option>
+                    <option value="laser">Lazer Kesim Tezgahı</option>
+                    <option value="heat_treatment">Isıl İşlem Fırını</option>
+                  </optgroup>
+                  <optgroup label="── Tekstil / Mobilya">
+                    <option value="sewing">Dikiş Makinesi</option>
+                    <option value="fabric_cutter">Kumaş Kesim Makinesi</option>
+                    <option value="skeleton">Operatör İskelet Çatma</option>
+                    <option value="foam">Operatör Süngerleme Döşeme</option>
+                    <option value="leg_assembly">Operatör Ayak Takma</option>
+                  </optgroup>
+                  <optgroup label="── Genel Üretim">
+                    <option value="robot">Robot Kol (UR5)</option>
+                    <option value="conveyor">Bant / Fırın</option>
+                    <option value="assembly">Montaj Hattı</option>
+                    <option value="paint">Boyahane / Boya Kabini</option>
+                    <option value="packaging">Paketleme Makinesi</option>
+                    <option value="final_qc">Operatör Son Kalite Kontrol</option>
+                  </optgroup>
+                </select>
+              </div>
+              <div class="fg prop-time-only">
+                <label id="prop-time-label">Süre</label>
+                <div class="iu"><input type="number" id="prop-time-val" min="0.1" step="0.5" value="1.5"><span
+                    class="iu-u">sn</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sb-sec" id="runtime-section" style="display:none">
+          <div class="sb-hd">
+            <span>CANLI PARAMETRE</span>
+            <span class="badge-live">LIVE</span>
+          </div>
+          <div class="sb-bd">
+            <div id="runtime-panel">
+              <p class="rt-hint">Simülasyon çalışırken bir elemana tıklayın.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="sb-sec">
+          <div class="sb-hd" data-t="keys">
+            <span>KLAVYE</span>
+            <svg class="chev cl" width="10" height="10" viewBox="0 0 10 10">
+              <path d="M2 3.5L5 6.5L8 3.5" fill="none" stroke="currentColor" stroke-width="1.6"
+                stroke-linecap="round" />
+            </svg>
+          </div>
+          <div class="sb-bd" id="keys" style="display:none">
+            <div class="sc-row"><kbd>Space</kbd><span>Duraklat / Devam</span></div>
+            <div class="sc-row"><kbd>N</kbd><span>Adım at</span></div>
+            <div class="sc-row"><kbd>Del</kbd><span>Seçiliyi sil</span></div>
+            <div class="sc-row"><kbd>%XX</kbd><span>Routing ağırlığı</span></div>
+          </div>
+        </div>
+
+      </div>
+
+      <div id="canvas">
+        <svg id="links"></svg>
+        <div id="empty-state">
+          <div class="es-ico">
+            <svg width="52" height="52" viewBox="0 0 52 52" fill="none">
+              <rect x="4" y="4" width="20" height="20" rx="4" stroke="#cbd5e1" stroke-width="1.5" />
+              <rect x="28" y="4" width="20" height="20" rx="4" stroke="#cbd5e1" stroke-width="1.5" />
+              <rect x="4" y="28" width="20" height="20" rx="4" stroke="#cbd5e1" stroke-width="1.5" />
+              <rect x="28" y="28" width="20" height="20" rx="4" stroke="#cbd5e1" stroke-width="1.5" />
+              <path d="M24 14h4M14 24v4M38 24v4M28 38h4" stroke="#9ca3af" stroke-width="1.5" stroke-linecap="round" />
+            </svg>
+          </div>
+          <p>Soldaki panelden eleman sürükleyin</p>
+          <small>Kutucukların kenarlarındaki noktalardan bağlantı çizin</small>
+        </div>
+      </div>
+    </div>
+
+    <div id="statusbar">
+      <span id="sb-nodes">0 düğüm</span>
+      <span class="sb-dot">·</span>
+      <span id="sb-links">0 bağlantı</span>
+      <span class="sb-dot">·</span>
+      <span id="sb-hint">Başlamak için eleman ekleyin</span>
+      <span id="sb-time" style="margin-left:auto">00:00</span>
+    </div>
+
+    <div id="load-modal" class="modal-bg" style="display:none">
+      <div class="modal-box">
+        <div class="modal-hd">
+          <h3>📂 Kaydedilmiş Akışlar</h3><button id="btn-close-load" class="modal-close">✕</button>
+        </div>
+        <p class="modal-sub">Yüklemek istediğiniz VSM haritasını seçin</p>
+        <div id="save-list" class="save-list"></div>
+      </div>
+    </div>
+
+    <div id="dashboard-modal" class="modal-bg" style="display:none">
+      <div class="dash-box">
+        <div class="dash-hd">
+          <div>
+            <h2>📊 VSM Analizi</h2>
+            <p class="dash-sub">Değer Akış Haritası — Performans Raporu</p>
+          </div>
+          <button id="btn-close-dashboard">✕</button>
+        </div>
+        <div class="dash-metrics">
+          <div class="mc">
+            <div class="mc-ico">📦</div>
+            <h4>Toplam Ürün</h4>
+            <div id="metric-total-items" class="mv">0</div>
+          </div>
+          <div class="mc">
+            <div class="mc-ico">⏱</div>
+            <h4>Lead Time</h4>
+            <div id="metric-avg-cycle-time" class="mv">0.00 <small>sn</small></div>
+          </div>
+          <div class="mc mc-g">
+            <div class="mc-ico">✅</div>
+            <h4>VAT Süresi</h4>
+            <div id="metric-vat-time" class="mv">0.00 <small>sn</small></div>
+          </div>
+          <div class="mc mc-r">
+            <div class="mc-ico">⛔</div>
+            <h4>NVAT (İsraf)</h4>
+            <div id="metric-nvat-time" class="mv">0.00 <small>sn</small></div>
+          </div>
+        </div>
+        <div class="vsm-wrap">
+          <div class="vsm-lbls">
+            <span style="color:var(--green)">Katma Değer</span>
+            <strong id="metric-vat-ratio" style="color:var(--green)">%50</strong>
+            <span style="color:var(--red)">İsraf</span>
+          </div>
+          <div class="vsm-bar">
+            <div id="vsm-bar-vat" class="vsm-vat" style="width:50%"></div>
+            <div id="vsm-bar-nvat" class="vsm-nvat" style="width:50%"></div>
+          </div>
+        </div>
+        <div class="dash-charts">
+          <div class="cc">
+            <div class="cc-t">Lead Time Trendi</div><canvas id="productionChart"></canvas>
+          </div>
+          <div class="cc">
+            <div class="cc-t">Makine Kullanım</div><canvas id="efficiencyChart"></canvas>
+          </div>
+        </div>
+        <div class="dash-foot">
+          <button id="btn-export-csv" class="btn btn-save">📥 CSV İndir</button>
+          <button id="btn-export-json" class="btn btn-ab">📥 JSON İndir</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+  <script src="script.js"></script>
+  <script>
+    // Collapsible sections
+    document.querySelectorAll('.sb-hd[data-t]').forEach(h => {
+      h.addEventListener('click', () => {
+        const body = document.getElementById(h.dataset.t);
+        const chev = h.querySelector('.chev');
+        if (!body) return;
+        const isHidden = body.style.display === 'none';
+        body.style.display = isHidden ? '' : 'none';
+        if (chev) chev.classList.toggle('cl', !isHidden);
+      });
+    });
+
+    // Speed pills
+    document.querySelectorAll('.spd').forEach(b => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('.spd').forEach(x => x.classList.remove('on'));
+        b.classList.add('on');
+        simSpeedMultiplier = parseFloat(b.dataset.v);
+      });
+    });
+
+    // Events toggle
+    document.getElementById('btn-events').addEventListener('click', function () {
+      randomEventsEnabled = !randomEventsEnabled;
+      this.classList.toggle('ev-on', randomEventsEnabled);
+    });
+
+    // Scenario
+    document.getElementById('btn-scenario').addEventListener('click', openScenarioModal);
+
+    // Link type selector
+    document.querySelectorAll('.ltype').forEach(b => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('.ltype').forEach(x => {
+          x.classList.remove('on', 'on-rail', 'on-push');
+        });
+        const lt = b.dataset.lt;
+        currentLinkType = lt;
+        if (lt === 'flow') b.classList.add('on');
+        else if (lt === 'rail') b.classList.add('on-rail');
+        else if (lt === 'push') b.classList.add('on-push');
+        const labels = { flow: 'Akış bağlantısı seçildi', rail: 'Ray / Konveyör seçildi — şimdi bağlantı çizin', push: 'Push bağlantısı seçildi' };
+        showToast(labels[lt] || lt);
+      });
+    });
+
+    // Live counters + empty state + status
+    setInterval(() => {
+      document.getElementById('lc-tick').textContent = currentTick;
+      document.getElementById('lc-items').textContent = totalItemsSinked;
+      document.getElementById('lc-wip').textContent = items.filter(i => i.status === 'moving' || i.status === 'queued').length;
+      document.getElementById('sb-nodes').textContent = nodes.length + ' düğüm';
+      document.getElementById('sb-links').textContent = links.length + ' bağlantı';
+      const es = document.getElementById('empty-state');
+      if (es) es.style.display = nodes.length === 0 ? 'flex' : 'none';
+      const rs = document.getElementById('runtime-section');
+      if (rs) rs.style.display = isSimulating ? '' : 'none';
+    }, 200);
+
+    // Sim status badge
+    function setSimStatus(s) {
+      document.getElementById('sim-status').className = 'sim-pill sim-' + s;
+      document.getElementById('status-label').textContent = {
+        idle: 'HAZIR', running: 'ÇALIŞIYOR', paused: 'DURAKLATILDI', stopped: 'DURDURULDU'
+      }[s] || s.toUpperCase();
+    }
+    btnRun.addEventListener('click', () => setSimStatus('running'), true);
+    btnStop.addEventListener('click', () => setSimStatus('stopped'), true);
+
+    // Stopwatch
+    let _sw = null;
+    btnRun.addEventListener('click', () => {
+      const t0 = Date.now();
+      clearInterval(_sw);
+      _sw = setInterval(() => {
+        const e = Math.floor((Date.now() - t0) / 1000);
+        document.getElementById('sb-time').textContent =
+          String(Math.floor(e / 60)).padStart(2, '0') + ':' + String(e % 60).padStart(2, '0');
+      }, 1000);
+    }, true);
+    btnStop.addEventListener('click', () => clearInterval(_sw), true);
+
+    // Props section visibility
+    setInterval(() => {
+      const ps = document.getElementById('props-section');
+      if (ps) ps.style.display = selectedNode ? '' : 'none';
+      if (selectedNode) {
+        const lbl = document.getElementById('prop-section-lbl');
+        if (lbl) lbl.textContent = selectedNode.name.toUpperCase().substring(0, 18);
+      }
+    }, 150);
+  </script>
+</body>
+
+</html>
